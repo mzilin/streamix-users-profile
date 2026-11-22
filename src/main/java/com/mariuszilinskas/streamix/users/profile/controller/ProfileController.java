@@ -12,65 +12,69 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.UUID;
 
+import static com.mariuszilinskas.streamix.users.profile.util.ProfileUtils.USER_ID_HEADER;
+
 /**
- * This class provides REST APIs for handling CRUD operations related to user profiles.
- *
- * @author Marius Zilinskas
+ * REST controller for managing user profiles.
  */
 @RestController
-@RequestMapping("/profile")
+@RequestMapping("/profiles")
 @RequiredArgsConstructor
 public class ProfileController {
 
     private final ProfileService profileService;
 
-    @PostMapping("/{userId}")
+    @PostMapping
     public ResponseEntity<Profile> createUserProfile(
-            @PathVariable UUID userId,
+            @RequestHeader(USER_ID_HEADER) UUID userId,
             @Valid @RequestBody CreateUserProfileRequest request
     ) {
         Profile response = profileService.createUserProfile(userId, request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    @GetMapping("/{userId}")
-    public ResponseEntity<List<Profile>> getAllUserProfiles(@PathVariable UUID userId) {
+    @GetMapping
+    public ResponseEntity<List<Profile>> getAllUserProfiles(
+            @RequestHeader(USER_ID_HEADER) UUID userId
+    ) {
         List<Profile> response = profileService.getAllUserProfiles(userId);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.ok(response);
     }
 
-    @GetMapping("/{userId}/{profileId}")
+    @GetMapping("/{profileId}")
     public ResponseEntity<Profile> getUserProfile(
-            @PathVariable UUID userId,
+            @RequestHeader(USER_ID_HEADER) UUID userId,
             @PathVariable UUID profileId
     ) {
         Profile response = profileService.getUserProfile(userId, profileId);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.ok(response);
     }
 
-    @PutMapping("/{userId}/{profileId}")
+    @PutMapping("/{profileId}")
     public ResponseEntity<Profile> updateUserProfile(
-            @PathVariable UUID userId,
+            @RequestHeader(USER_ID_HEADER) UUID userId,
             @PathVariable UUID profileId,
             @Valid @RequestBody CreateUserProfileRequest request
     ) {
         Profile response = profileService.updateUserProfile(userId, profileId, request);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.ok(response);
     }
 
-    @DeleteMapping("/{userId}/{profileId}")
+    @DeleteMapping("/{profileId}")
     public ResponseEntity<Void> deleteUserProfile(
-            @PathVariable UUID userId,
+            @RequestHeader(USER_ID_HEADER) UUID userId,
             @PathVariable UUID profileId
     ) {
         profileService.deleteUserProfile(userId, profileId);
-        ResponseEntity.noContent().build();
+        return ResponseEntity.noContent().build();
     }
 
-    @DeleteMapping("/{userId}")
-    public ResponseEntity<Void> deleteAllUserProfiles(@PathVariable UUID userId) {
+    @DeleteMapping
+    public ResponseEntity<Void> deleteAllUserProfiles(
+            @RequestHeader(USER_ID_HEADER) UUID userId
+    ) {
         profileService.deleteAllUserProfiles(userId);
-        ResponseEntity.noContent().build();
+        return ResponseEntity.noContent().build();
     }
 
 }

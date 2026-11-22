@@ -12,12 +12,10 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * This class provides REST APIs for handling CRUD operations related to avatars.
- *
- * @author Marius Zilinskas
+ * REST controller exposing read-only avatar endpoints for all users.
  */
 @RestController
-@RequestMapping("/avatar")
+@RequestMapping("/avatars")
 @RequiredArgsConstructor
 public class AvatarController {
 
@@ -26,7 +24,7 @@ public class AvatarController {
     @GetMapping
     public ResponseEntity<List<Avatar>> getAvatars() {
         List<Avatar> response =  avatarService.getAvatars();
-        return ResponseEntity.ok().build();
+        return ResponseEntity.ok(response);
     }
 
 }
