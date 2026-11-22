@@ -8,10 +8,7 @@ import lombok.NoArgsConstructor;
 import java.util.UUID;
 
 /**
- * This entity describes a user profile within the platform.
- * Profiles are automatically removed when the associated user account is deleted.
- *
- * @author Marius Zilinskas
+ * Represents a user viewing profile; automatically deleted when the associated user account is removed.
  */
 @Entity
 @Getter

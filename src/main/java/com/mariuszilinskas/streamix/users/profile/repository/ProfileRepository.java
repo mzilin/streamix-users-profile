@@ -8,11 +8,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-/**
- * Repository interface for managing User Profile entities. Supports standard CRUD operations.
- *
- * @author Marius Zilinskas
- */
 @Repository
 public interface ProfileRepository extends JpaRepository<Profile, UUID> {
 

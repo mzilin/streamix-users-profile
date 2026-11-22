@@ -8,6 +8,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Service;
 
+/**
+ * Kafka consumer that reacts to user-lifecycle events and triggers profile cleanup.
+ */
 @Service
 @RequiredArgsConstructor
 public class KafkaConsumer {

@@ -6,11 +6,6 @@ import org.springframework.stereotype.Repository;
 
 import java.util.UUID;
 
-/**
- * Repository interface for managing Avatar entities. Supports standard CRUD operations.
- *
- * @author Marius Zilinskas
- */
 @Repository
 public interface AvatarRepository extends JpaRepository<Avatar, UUID> {
 

@@ -8,12 +8,7 @@ import lombok.NoArgsConstructor;
 import java.util.UUID;
 
 /**
- * This entity represents avatars within the platform.
- * Avatars are created by the system administrators and can be assigned
- * to user profiles either by default or through user selection.
- * Each avatar has a name, and an associated image link.
- *
- * @author Marius Zilinskas
+ * Represents a system-managed avatar image that can be assigned to a user profile.
  */
 @Entity
 @Getter
@@ -36,6 +31,12 @@ public class Avatar {
 
     public Avatar(String avatarName, String objectKey, String imageUrl) {
         this.id = UUID.randomUUID();
+        this.avatarName = avatarName;
+        this.objectKey = objectKey;
+        this.imageUrl = imageUrl;
+    }
+
+    public void updateAvatar(String avatarName, String objectKey, String imageUrl) {
         this.avatarName = avatarName;
         this.objectKey = objectKey;
         this.imageUrl = imageUrl;

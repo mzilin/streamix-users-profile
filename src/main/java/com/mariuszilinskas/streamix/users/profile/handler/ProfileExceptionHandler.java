@@ -9,9 +9,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 /**
- * This class is a global exception handler that handles exceptions thrown across the user profile service.
- *
- * @author Marius Zilinskas
+ * Global exception handler for profile-service-specific exceptions.
  */
 @RestControllerAdvice
 public class ProfileExceptionHandler extends CommonExceptionHandler {

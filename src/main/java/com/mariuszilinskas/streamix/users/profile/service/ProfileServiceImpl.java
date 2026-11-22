@@ -17,12 +17,6 @@ import java.util.UUID;
 
 import static com.mariuszilinskas.streamix.users.profile.util.ProfileUtils.MAX_PROFILES_PER_USER;
 
-/**
- * Service implementation for managing user profiles.
- * This service handles user creation, information updates, and deletion.
- *
- * @author Marius Zilinskas
- */
 @Service
 @RequiredArgsConstructor
 public class ProfileServiceImpl implements ProfileService {

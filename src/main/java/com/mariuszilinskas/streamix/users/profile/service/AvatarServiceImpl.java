@@ -19,12 +19,6 @@ import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
 
-/**
- * Service implementation for managing user avatars.
- * This service handles avatar creation, retrieval and deletion.
- *
- * @author Marius Zilinskas
- */
 @Service
 @RequiredArgsConstructor
 public class AvatarServiceImpl implements AvatarService {
@@ -99,9 +93,6 @@ public class AvatarServiceImpl implements AvatarService {
         return findAvatarById(avatarId);
     }
 
-    /**
-     * Used when choosing random avatars for new users
-     */
     @Override
     @Transactional(readOnly = true)
     public Avatar getRandomAvatar() {
