@@ -1,6 +1,6 @@
 package com.mariuszilinskas.streamix.users.profile.consumer;
 
-import com.mariuszilinskas.streamix.users.profile.dto.UserDeletedEvent;
+import com.mariuszilinskas.streamix.UserDeletedEvent;
 import com.mariuszilinskas.streamix.users.profile.service.ProfileService;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
@@ -24,8 +24,8 @@ public class KafkaConsumer {
             containerFactory = "kafkaListenerContainerFactory"
     )
     public void handleUserDeleted(UserDeletedEvent event) {
-        logger.info("Received UserDeleted event for User [userId: '{}']", event.userId());
-        profileService.deleteAllUserProfiles(event.userId());
+        logger.info("Received UserDeleted event for User [userId: '{}']", event.getUserId());
+        profileService.deleteAllUserProfiles(event.getUserId());
     }
 
 }
