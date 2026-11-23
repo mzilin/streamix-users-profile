@@ -1,7 +1,7 @@
 package com.mariuszilinskas.streamix.users.profile;
 
 import com.mariuszilinskas.streamix.users.profile.config.AwsS3Config;
-import com.mariuszilinskas.streamix.users.profile.controller.AvatarAdminController;
+import com.mariuszilinskas.streamix.users.profile.controller.admin.AvatarAdminController;
 import com.mariuszilinskas.streamix.users.profile.controller.ProfileController;
 import com.mariuszilinskas.streamix.users.profile.repository.AvatarRepository;
 import com.mariuszilinskas.streamix.users.profile.repository.ProfileRepository;

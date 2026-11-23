@@ -12,13 +12,13 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.UUID;
 
-import static com.mariuszilinskas.streamix.users.profile.util.ProfileUtils.USER_ID_HEADER;
+import static com.mariuszilinskas.streamix.web.constant.Headers.USER_ID_HEADER;
 
 /**
  * REST controller for managing user profiles.
  */
 @RestController
-@RequestMapping("/profiles")
+@RequestMapping("/")
 @RequiredArgsConstructor
 public class ProfileController {
 
