@@ -65,7 +65,7 @@ kafka:
   topics:
     user-deleted: streamix.user.deleted
   groups:
-    user-deletion: streamix-users-profile-user-deletion
+    user-deletion: streamix.users-profile.user-deletion
 
 # Security configuration
 security:
