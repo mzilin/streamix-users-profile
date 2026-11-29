@@ -7,8 +7,7 @@ import com.mariuszilinskas.streamix.web.exception.EntityExistsException;
 import com.mariuszilinskas.streamix.web.exception.EntityLimitExceededException;
 import com.mariuszilinskas.streamix.web.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,18 +16,18 @@ import java.util.UUID;
 
 import static com.mariuszilinskas.streamix.users.profile.util.ProfileUtils.MAX_PROFILES_PER_USER;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class ProfileServiceImpl implements ProfileService {
 
-    private static final Logger logger = LoggerFactory.getLogger(ProfileServiceImpl.class);
     private final ProfileRepository profileRepository;
     private final AvatarService avatarService;
 
     @Override
     @Transactional
     public Profile createUserProfile(UUID userId, CreateUserProfileRequest request) {
-        logger.info("Creating User Profile for User [userId: '{}']", userId);
+        log.info("Creating User Profile for User [userId: '{}']", userId);
         checkNumberOfUserProfiles(userId);
         checkNameExists(userId, request.profileName());
         return populateNewUserProfileWithRequestData(userId, request);
@@ -54,21 +53,21 @@ public class ProfileServiceImpl implements ProfileService {
     @Override
     @Transactional(readOnly = true)
     public List<Profile> getAllUserProfiles(UUID userId) {
-        logger.info("Getting All User Profiles for User [userId: '{}']", userId);
+        log.info("Getting All User Profiles for User [userId: '{}']", userId);
         return profileRepository.findAllByUserId(userId);
     }
 
     @Override
     @Transactional(readOnly = true)
     public Profile getUserProfile(UUID userId, UUID profileId) {
-        logger.info("Getting User Profile for User [userId: '{}']", userId);
+        log.info("Getting User Profile for User [userId: '{}']", userId);
         return findUserProfileByIdAndUserId(profileId, userId);
     }
 
     @Override
     @Transactional
     public Profile updateUserProfile(UUID userId, UUID profileId, CreateUserProfileRequest request) {
-        logger.info("Updating User Profile for User [userId: '{}']", userId);
+        log.info("Updating User Profile for User [userId: '{}']", userId);
         Profile profile = findUserProfileByIdAndUserId(profileId, userId);
         checkNameExists(userId, request.profileName(), profileId);
         return applyUserProfileUpdate(profile, request);
@@ -92,7 +91,7 @@ public class ProfileServiceImpl implements ProfileService {
     @Override
     @Transactional
     public void deleteUserProfile(UUID userId, UUID profileId) {
-        logger.info("Deleting User Profile for User [userId: '{}']", userId);
+        log.info("Deleting User Profile for User [userId: '{}']", userId);
         Profile profile = findUserProfileByIdAndUserId(profileId, userId);
         profileRepository.delete(profile);
     }
@@ -105,7 +104,7 @@ public class ProfileServiceImpl implements ProfileService {
     @Override
     @Transactional
     public void deleteAllUserProfiles(UUID userId) {
-        logger.info("Deleting All User Profiles for User [userId: '{}']", userId);
+        log.info("Deleting All User Profiles for User [userId: '{}']", userId);
         profileRepository.deleteAllByUserId(userId);
     }
 
