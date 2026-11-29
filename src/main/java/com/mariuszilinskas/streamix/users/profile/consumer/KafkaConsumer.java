@@ -1,6 +1,6 @@
 package com.mariuszilinskas.streamix.users.profile.consumer;
 
-import com.mariuszilinskas.streamix.UserDeletedEvent;
+import com.mariuszilinskas.streamix.events.UserDeletedEvent;
 import com.mariuszilinskas.streamix.users.profile.service.ProfileService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
