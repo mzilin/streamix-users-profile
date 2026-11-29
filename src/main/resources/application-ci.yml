@@ -21,10 +21,11 @@ eureka:
     fetch-registry: false
     register-with-eureka: false
 
-# CI Security configuration
-security:
-  inbound-keys:
-    gateway: dummy-key
+# CI streamix libraries configuration
+streamix:
+  security:
+    inbound-keys:
+      gateway: dummy-key
 
 # CI AWS configuration
 aws:

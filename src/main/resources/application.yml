@@ -67,10 +67,11 @@ kafka:
   groups:
     user-deletion: streamix.users-profile.user-deletion
 
-# Security configuration
-security:
-  inbound-keys:
-    gateway: ${GATEWAY_API_KEY}
+# Streamix libraries configuration
+streamix:
+  security:
+    inbound-keys:
+      gateway: ${GATEWAY_API_KEY}
 
 # AWS configuration
 aws:
