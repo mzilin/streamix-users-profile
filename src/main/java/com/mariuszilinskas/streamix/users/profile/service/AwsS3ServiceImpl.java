@@ -5,29 +5,22 @@ import com.amazonaws.services.s3.model.AmazonS3Exception;
 import com.amazonaws.services.s3.model.ObjectMetadata;
 import com.mariuszilinskas.streamix.users.profile.exception.FileUploadException;
 import lombok.RequiredArgsConstructor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 
-/**
- * Service implementation for managing files in AWS S3.
- * This service handles file uploads and deletions in S3 buckets.
- *
- * @author Marius Zilinskas
- */
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class AwsS3ServiceImpl implements S3Service {
 
-    private static final Logger logger = LoggerFactory.getLogger(AwsS3ServiceImpl.class);
     private final AmazonS3 s3Client;
 
     @Override
     public void uploadFile(String bucketName, String objectKey, MultipartFile file) throws IOException {
-        logger.info("Uploading file '{}' to s3 '{}' bucket", objectKey, bucketName);
+        log.info("Uploading file '{}' to s3 '{}' bucket", objectKey, bucketName);
 
         try {
             ObjectMetadata metadata = new ObjectMetadata();
@@ -51,7 +44,7 @@ public class AwsS3ServiceImpl implements S3Service {
 
     @Override
     public void deleteFile(String objectKey, String bucketName) {
-        logger.info("Deleting file '{}' from s3 '{}' bucket", objectKey, bucketName);
+        log.info("Deleting file '{}' from s3 '{}' bucket", objectKey, bucketName);
 
         try {
             s3Client.deleteObject(bucketName, objectKey);

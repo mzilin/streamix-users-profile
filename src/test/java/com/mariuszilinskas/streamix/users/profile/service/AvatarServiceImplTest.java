@@ -1,6 +1,7 @@
 package com.mariuszilinskas.streamix.users.profile.service;
 
 import com.mariuszilinskas.streamix.users.profile.dto.CreateAvatarRequest;
+import com.mariuszilinskas.streamix.users.profile.dto.UpdateAvatarRequest;
 import com.mariuszilinskas.streamix.users.profile.exception.FileUploadException;
 import com.mariuszilinskas.streamix.users.profile.exception.IncorrectFileException;
 import com.mariuszilinskas.streamix.users.profile.model.Avatar;
@@ -131,6 +132,139 @@ public class AvatarServiceImplTest {
 
         verify(avatarRepository, times(1)).existsByAvatarName(createRequest.avatarName());
         verify(s3Service, never()).uploadFile(anyString(), anyString(), any(MultipartFile.class));
+        verify(avatarRepository, never()).save(any(Avatar.class));
+    }
+
+    // ------------------------------------
+
+    @Test
+    void testUpdateAvatar_Success_WithNewFile() throws IOException {
+        // Arrange
+        ArgumentCaptor<Avatar> captor = ArgumentCaptor.forClass(Avatar.class);
+        MultipartFile newFile = new MockMultipartFile("file", "new-avatar.jpg", "image/jpeg", "new content".getBytes());
+        UpdateAvatarRequest updateRequest = new UpdateAvatarRequest("Updated Avatar", newFile);
+        String previousObjectKey = avatar.getObjectKey();
+
+        when(avatarRepository.findById(avatarId)).thenReturn(Optional.of(avatar));
+        when(avatarRepository.existsByAvatarNameAndIdNot(updateRequest.avatarName(), avatarId)).thenReturn(false);
+        doNothing().when(s3Service).uploadFile(anyString(), anyString(), eq(newFile));
+        when(avatarRepository.save(captor.capture())).thenReturn(avatar);
+        doNothing().when(s3Service).deleteFile(eq(previousObjectKey), anyString());
+
+        // Act
+        Avatar response = avatarService.updateAvatar(avatarId, updateRequest);
+
+        // Assert
+        assertNotNull(response);
+
+        verify(avatarRepository, times(1)).findById(avatarId);
+        verify(avatarRepository, times(1)).existsByAvatarNameAndIdNot(updateRequest.avatarName(), avatarId);
+        verify(s3Service, times(1)).uploadFile(anyString(), anyString(), eq(newFile));
+        verify(avatarRepository, times(1)).save(captor.capture());
+        verify(s3Service, times(1)).deleteFile(eq(previousObjectKey), anyString());
+
+        Avatar savedAvatar = captor.getValue();
+        assertEquals(updateRequest.avatarName(), savedAvatar.getAvatarName());
+    }
+
+    @Test
+    void testUpdateAvatar_Success_WithoutFile() throws IOException {
+        // Arrange
+        ArgumentCaptor<Avatar> captor = ArgumentCaptor.forClass(Avatar.class);
+        UpdateAvatarRequest updateRequest = new UpdateAvatarRequest("Updated Avatar", null);
+
+        when(avatarRepository.findById(avatarId)).thenReturn(Optional.of(avatar));
+        when(avatarRepository.existsByAvatarNameAndIdNot(updateRequest.avatarName(), avatarId)).thenReturn(false);
+        when(avatarRepository.save(captor.capture())).thenReturn(avatar);
+
+        // Act
+        Avatar response = avatarService.updateAvatar(avatarId, updateRequest);
+
+        // Assert
+        assertNotNull(response);
+
+        verify(avatarRepository, times(1)).findById(avatarId);
+        verify(avatarRepository, times(1)).existsByAvatarNameAndIdNot(updateRequest.avatarName(), avatarId);
+        verify(s3Service, never()).uploadFile(anyString(), anyString(), any());
+        verify(s3Service, never()).deleteFile(anyString(), anyString());
+        verify(avatarRepository, times(1)).save(captor.capture());
+
+        Avatar savedAvatar = captor.getValue();
+        assertEquals(updateRequest.avatarName(), savedAvatar.getAvatarName());
+    }
+
+    @Test
+    void testUpdateAvatar_NameExists() throws IOException {
+        // Arrange
+        UpdateAvatarRequest updateRequest = new UpdateAvatarRequest(avatar2.getAvatarName(), null);
+
+        when(avatarRepository.findById(avatarId)).thenReturn(Optional.of(avatar));
+        when(avatarRepository.existsByAvatarNameAndIdNot(updateRequest.avatarName(), avatarId)).thenReturn(true);
+
+        // Act & Assert
+        assertThrows(EntityExistsException.class, () -> avatarService.updateAvatar(avatarId, updateRequest));
+
+        verify(avatarRepository, times(1)).findById(avatarId);
+        verify(avatarRepository, times(1)).existsByAvatarNameAndIdNot(updateRequest.avatarName(), avatarId);
+        verify(s3Service, never()).uploadFile(anyString(), anyString(), any());
+        verify(s3Service, never()).deleteFile(anyString(), anyString());
+        verify(avatarRepository, never()).save(any(Avatar.class));
+    }
+
+    @Test
+    void testUpdateAvatar_S3UploadError() throws IOException {
+        // Arrange
+        MultipartFile newFile = new MockMultipartFile("file", "new-avatar.jpg", "image/jpeg", "new content".getBytes());
+        UpdateAvatarRequest updateRequest = new UpdateAvatarRequest("Updated Avatar", newFile);
+
+        when(avatarRepository.findById(avatarId)).thenReturn(Optional.of(avatar));
+        when(avatarRepository.existsByAvatarNameAndIdNot(updateRequest.avatarName(), avatarId)).thenReturn(false);
+        doThrow(FileUploadException.class).when(s3Service).uploadFile(anyString(), anyString(), eq(newFile));
+
+        // Act & Assert
+        assertThrows(FileUploadException.class, () -> avatarService.updateAvatar(avatarId, updateRequest));
+
+        verify(avatarRepository, times(1)).findById(avatarId);
+        verify(avatarRepository, times(1)).existsByAvatarNameAndIdNot(updateRequest.avatarName(), avatarId);
+        verify(s3Service, times(1)).uploadFile(anyString(), anyString(), eq(newFile));
+        verify(s3Service, never()).deleteFile(anyString(), anyString());
+        verify(avatarRepository, never()).save(any(Avatar.class));
+    }
+
+    @Test
+    void testUpdateAvatar_IncorrectFile() throws IOException {
+        // Arrange
+        MultipartFile badFile = new MockMultipartFile("file", "filename.txt", "text/plain", "some content".getBytes());
+        UpdateAvatarRequest updateRequest = new UpdateAvatarRequest("Updated Avatar", badFile);
+
+        when(avatarRepository.findById(avatarId)).thenReturn(Optional.of(avatar));
+        when(avatarRepository.existsByAvatarNameAndIdNot(updateRequest.avatarName(), avatarId)).thenReturn(false);
+
+        // Act & Assert
+        assertThrows(IncorrectFileException.class, () -> avatarService.updateAvatar(avatarId, updateRequest));
+
+        verify(avatarRepository, times(1)).findById(avatarId);
+        verify(avatarRepository, times(1)).existsByAvatarNameAndIdNot(updateRequest.avatarName(), avatarId);
+        verify(s3Service, never()).uploadFile(anyString(), anyString(), any());
+        verify(s3Service, never()).deleteFile(anyString(), anyString());
+        verify(avatarRepository, never()).save(any(Avatar.class));
+    }
+
+    @Test
+    void testUpdateAvatar_NonExistentAvatar() throws IOException {
+        // Arrange
+        UUID nonExistentAvatarId = UUID.randomUUID();
+        UpdateAvatarRequest updateRequest = new UpdateAvatarRequest("Updated Avatar", null);
+
+        when(avatarRepository.findById(nonExistentAvatarId)).thenReturn(Optional.empty());
+
+        // Act & Assert
+        assertThrows(ResourceNotFoundException.class, () -> avatarService.updateAvatar(nonExistentAvatarId, updateRequest));
+
+        verify(avatarRepository, times(1)).findById(nonExistentAvatarId);
+        verify(avatarRepository, never()).existsByAvatarNameAndIdNot(anyString(), any(UUID.class));
+        verify(s3Service, never()).uploadFile(anyString(), anyString(), any());
+        verify(s3Service, never()).deleteFile(anyString(), anyString());
         verify(avatarRepository, never()).save(any(Avatar.class));
     }
 

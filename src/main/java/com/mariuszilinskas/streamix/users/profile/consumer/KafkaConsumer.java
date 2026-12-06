@@ -1,18 +1,20 @@
 package com.mariuszilinskas.streamix.users.profile.consumer;
 
-import com.mariuszilinskas.streamix.users.profile.event.UserDeletedEvent;
+import com.mariuszilinskas.streamix.events.UserDeletedEvent;
 import com.mariuszilinskas.streamix.users.profile.service.ProfileService;
 import lombok.RequiredArgsConstructor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Service;
 
+/**
+ * Kafka consumer that reacts to user-lifecycle events and triggers profile cleanup.
+ */
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class KafkaConsumer {
 
-    private static final Logger logger = LoggerFactory.getLogger(KafkaConsumer.class);
     private final ProfileService profileService;
 
     @KafkaListener(
@@ -21,8 +23,8 @@ public class KafkaConsumer {
             containerFactory = "kafkaListenerContainerFactory"
     )
     public void handleUserDeleted(UserDeletedEvent event) {
-        logger.info("Received UserDeleted event for User [userId: '{}']", event.userId());
-        profileService.deleteAllUserProfiles(event.userId());
+        log.info("Received UserDeleted event for User [userId: '{}']", event.getUserId());
+        profileService.deleteAllUserProfiles(event.getUserId());
     }
 
 }

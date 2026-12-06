@@ -64,7 +64,6 @@ This project relies on a set of key libraries and frameworks that support its co
 - **Spring Cloud**
   - **Config Client**: Integrates with a centralised Spring Cloud Config Server for dynamic configuration management.
   - **Netflix Eureka Client**: Integrates with the Eureka Server for service registration and discovery.
-  - **OpenFeign**: Declarative HTTP client for synchronous inter-service communication.
 
 - **Database**
   - **Flyway**: Manages and tracks database migrations, ensuring that schema changes are version-controlled and consistently applied across environments.
@@ -117,7 +116,7 @@ Ensure you have the following installed on your machine:
     git clone https://github.com/mzilin/streamix-users-profile.git
     ```
 
-2. Switch to the `main` branch:
+2. Navigate into the project directory:
     ```bash
     cd streamix-users-profile
     ```
@@ -210,7 +209,7 @@ All endpoints are served on port `8111`.
 
 This project uses **GitHub Actions** to automate the build, test and deployment processes, ensuring continuous integration and delivery.
 
-- The **Build** workflow runs on every push and pull request to the `main` and `prod` branches. This step verifies that all commits compile successfully and pass unit tests before they are merged, maintaining code quality.
+- The **Build** workflow runs on every push and pull request to the `main` branch. This step verifies that all commits compile successfully and pass unit tests before they are merged, maintaining code quality.
 - The **Codecov** workflow runs on pushes to the main branch, where it executes tests, generates a Jacoco coverage report and uploads the results to Codecov.
 - Finally, a **Deploy** workflow is triggered when a pull request is merged into the `prod` branch. It builds a Docker image of the microservice, pushes it to the **AWS ECR** container registry and deploys it to the **AWS ECS** environment.
 
