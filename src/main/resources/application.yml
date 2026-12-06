@@ -71,6 +71,10 @@ streamix:
   security:
     inbound-keys:
       gateway: ${GATEWAY_API_KEY}
+  messaging:
+    kafka:
+      listener:
+        enabled: true
 
 # AWS configuration
 aws:

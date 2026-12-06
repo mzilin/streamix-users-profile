@@ -57,6 +57,7 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-kafka'
 
     // Streamix Platform
+    implementation 'com.mariuszilinskas.streamix:streamix-messaging-kafka:1.0.1'
     implementation 'com.mariuszilinskas.streamix:streamix-data-masking:1.0.1'
     implementation 'com.mariuszilinskas.streamix:streamix-event-contracts-kafka:1.0.1'
     implementation 'com.mariuszilinskas.streamix:streamix-observability:1.0.1'
