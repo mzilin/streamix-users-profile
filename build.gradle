@@ -22,6 +22,7 @@ configurations {
 repositories {
     mavenLocal()
     mavenCentral()
+    maven { url 'https://packages.confluent.io/maven/' }
     maven {
         url = uri('https://maven.pkg.github.com/mzilin/streamix-libraries')
         credentials {
@@ -55,6 +56,7 @@ dependencies {
 
     // Messaging & Events
     implementation 'org.springframework.boot:spring-boot-starter-kafka'
+    implementation 'io.confluent:kafka-avro-serializer:8.4.1'
 
     // Streamix Platform
     implementation 'com.mariuszilinskas.streamix:streamix-messaging-kafka:1.0.1'
