@@ -1,6 +1,6 @@
 package com.mariuszilinskas.streamix.users.profile.service;
 
-import com.mariuszilinskas.streamix.users.profile.dto.CreateUserProfileRequest;
+import com.mariuszilinskas.streamix.users.profile.dto.UserProfileRequest;
 import com.mariuszilinskas.streamix.users.profile.model.Avatar;
 import com.mariuszilinskas.streamix.users.profile.model.Profile;
 import com.mariuszilinskas.streamix.users.profile.repository.ProfileRepository;
@@ -43,9 +43,9 @@ public class ProfileServiceImplTest {
     private Profile profile;
     private Profile profile2;
     private UUID profileId;
-    private CreateUserProfileRequest createRequest;
+    private UserProfileRequest request;
 
-// ------------------------------------
+    // ------------------------------------
 
     @BeforeEach
     void setUp() {
@@ -56,7 +56,7 @@ public class ProfileServiceImplTest {
         profile2 = new Profile(userId);
         profile2.updateProfile("Profile 2", avatar, true);
 
-        createRequest = new CreateUserProfileRequest(
+        request = new UserProfileRequest(
                 profile.getProfileName(),
                 avatarId,
                 profile.isKid()
@@ -71,35 +71,35 @@ public class ProfileServiceImplTest {
         ArgumentCaptor<Profile> captor = ArgumentCaptor.forClass(Profile.class);
 
         when(profileRepository.findAllByUserId(userId)).thenReturn(Collections.emptyList());
-        when(profileRepository.existsByUserIdAndProfileName(userId, createRequest.profileName())).thenReturn(false);
-        when(avatarService.getAvatar(createRequest.avatarId())).thenReturn(avatar);
+        when(profileRepository.existsByUserIdAndProfileName(userId, request.profileName())).thenReturn(false);
+        when(avatarService.getAvatar(request.avatarId())).thenReturn(avatar);
         when(profileRepository.save(captor.capture())).thenReturn(profile);
 
         // Act
-        Profile response = profileService.createUserProfile(userId, createRequest);
+        Profile response = profileService.createUserProfile(userId, request);
 
         // Assert
         assertNotNull(response);
 
         verify(profileRepository, times(1)).findAllByUserId(userId);
-        verify(profileRepository, times(1)).existsByUserIdAndProfileName(userId, createRequest.profileName());
+        verify(profileRepository, times(1)).existsByUserIdAndProfileName(userId, request.profileName());
         verify(avatarService, times(1)).getAvatar(avatarId);
         verify(profileRepository, times(1)).save(captor.capture());
 
         Profile savedProfile = captor.getValue();
-        assertEquals(createRequest.profileName(), savedProfile.getProfileName());
-        assertEquals(createRequest.avatarId(), savedProfile.getAvatar().getId());
-        assertEquals(createRequest.isKid(), savedProfile.isKid());
+        assertEquals(request.profileName(), savedProfile.getProfileName());
+        assertEquals(request.avatarId(), savedProfile.getAvatar().getId());
+        assertEquals(request.isKid(), savedProfile.isKid());
     }
 
     @Test
     void testCreateUserProfile_NameExists() {
         // Arrange
         when(profileRepository.findAllByUserId(userId)).thenReturn(List.of(new Profile(userId)));
-        when(profileRepository.existsByUserIdAndProfileName(userId, createRequest.profileName())).thenReturn(true);
+        when(profileRepository.existsByUserIdAndProfileName(userId, request.profileName())).thenReturn(true);
 
         // Act & Assert
-        assertThrows(EntityExistsException.class, () -> profileService.createUserProfile(userId, createRequest));
+        assertThrows(EntityExistsException.class, () -> profileService.createUserProfile(userId, request));
 
         verify(profileRepository, times(1)).findAllByUserId(userId);
         verify(profileRepository, times(1)).existsByUserIdAndProfileName(any(UUID.class), anyString());
@@ -107,14 +107,13 @@ public class ProfileServiceImplTest {
         verify(profileRepository, never()).save(any(Profile.class));
     }
 
-
     @Test
     void testCreateUserProfile_MaxProfilesPerUser() {
         // Arrange
         when(profileRepository.findAllByUserId(userId)).thenReturn(Collections.nCopies(6, new Profile(userId)));
 
         // Act & Assert
-        assertThrows(EntityLimitExceededException.class, () -> profileService.createUserProfile(userId, createRequest));
+        assertThrows(EntityLimitExceededException.class, () -> profileService.createUserProfile(userId, request));
 
         verify(profileRepository, times(1)).findAllByUserId(userId);
         verify(profileRepository, never()).existsByUserIdAndProfileName(any(UUID.class), anyString());
@@ -127,8 +126,8 @@ public class ProfileServiceImplTest {
     @Test
     void testGetAllUserProfiles_Success() {
         // Arrange
-        List<Profile> avatars = List.of(profile, profile2);
-        when(profileRepository.findAllByUserId(userId)).thenReturn(avatars);
+        List<Profile> profiles = List.of(profile, profile2);
+        when(profileRepository.findAllByUserId(userId)).thenReturn(profiles);
 
         // Act
         List<Profile> response = profileService.getAllUserProfiles(userId);
@@ -171,8 +170,86 @@ public class ProfileServiceImplTest {
         // Act & Assert
         assertThrows(ResourceNotFoundException.class, () -> profileService.getUserProfile(userId, nonExistentProfileId));
 
-        // Assert
         verify(profileRepository, times(1)).findByIdAndUserId(nonExistentProfileId, userId);
+    }
+
+    // ------------------------------------
+
+    @Test
+    void testUpdateUserProfile_Success() {
+        // Arrange
+        ArgumentCaptor<Profile> captor = ArgumentCaptor.forClass(Profile.class);
+        UserProfileRequest updateRequest = new UserProfileRequest("Updated Profile", avatarId, true);
+
+        when(profileRepository.findByIdAndUserId(profileId, userId)).thenReturn(Optional.of(profile));
+        when(profileRepository.existsByUserIdAndProfileNameAndIdNot(userId, updateRequest.profileName(), profileId)).thenReturn(false);
+        when(avatarService.getAvatar(updateRequest.avatarId())).thenReturn(avatar);
+        when(profileRepository.save(captor.capture())).thenReturn(profile);
+
+        // Act
+        Profile response = profileService.updateUserProfile(userId, profileId, updateRequest);
+
+        // Assert
+        assertNotNull(response);
+
+        verify(profileRepository, times(1)).findByIdAndUserId(profileId, userId);
+        verify(profileRepository, times(1)).existsByUserIdAndProfileNameAndIdNot(userId, updateRequest.profileName(), profileId);
+        verify(avatarService, times(1)).getAvatar(avatarId);
+        verify(profileRepository, times(1)).save(captor.capture());
+
+        Profile savedProfile = captor.getValue();
+        assertEquals(updateRequest.profileName(), savedProfile.getProfileName());
+        assertEquals(updateRequest.avatarId(), savedProfile.getAvatar().getId());
+        assertEquals(updateRequest.isKid(), savedProfile.isKid());
+    }
+
+    @Test
+    void testUpdateUserProfile_SameName_Success() {
+        // Arrange
+        when(profileRepository.findByIdAndUserId(profileId, userId)).thenReturn(Optional.of(profile));
+        when(profileRepository.existsByUserIdAndProfileNameAndIdNot(userId, request.profileName(), profileId)).thenReturn(false);
+        when(avatarService.getAvatar(request.avatarId())).thenReturn(avatar);
+        when(profileRepository.save(any(Profile.class))).thenReturn(profile);
+
+        // Act
+        Profile response = profileService.updateUserProfile(userId, profileId, request);
+
+        // Assert
+        assertNotNull(response);
+        verify(profileRepository, times(1)).existsByUserIdAndProfileNameAndIdNot(userId, request.profileName(), profileId);
+        verify(profileRepository, times(1)).save(any(Profile.class));
+    }
+
+    @Test
+    void testUpdateUserProfile_NameExists() {
+        // Arrange
+        UserProfileRequest updateRequest = new UserProfileRequest(profile2.getProfileName(), avatarId, false);
+
+        when(profileRepository.findByIdAndUserId(profileId, userId)).thenReturn(Optional.of(profile));
+        when(profileRepository.existsByUserIdAndProfileNameAndIdNot(userId, updateRequest.profileName(), profileId)).thenReturn(true);
+
+        // Act & Assert
+        assertThrows(EntityExistsException.class, () -> profileService.updateUserProfile(userId, profileId, updateRequest));
+
+        verify(profileRepository, times(1)).findByIdAndUserId(profileId, userId);
+        verify(profileRepository, times(1)).existsByUserIdAndProfileNameAndIdNot(userId, updateRequest.profileName(), profileId);
+        verify(avatarService, never()).getAvatar(any(UUID.class));
+        verify(profileRepository, never()).save(any(Profile.class));
+    }
+
+    @Test
+    void testUpdateUserProfile_NonExistentProfile() {
+        // Arrange
+        UUID nonExistentProfileId = UUID.randomUUID();
+        when(profileRepository.findByIdAndUserId(nonExistentProfileId, userId)).thenReturn(Optional.empty());
+
+        // Act & Assert
+        assertThrows(ResourceNotFoundException.class, () -> profileService.updateUserProfile(userId, nonExistentProfileId, request));
+
+        verify(profileRepository, times(1)).findByIdAndUserId(nonExistentProfileId, userId);
+        verify(profileRepository, never()).existsByUserIdAndProfileNameAndIdNot(any(UUID.class), anyString(), any(UUID.class));
+        verify(avatarService, never()).getAvatar(any(UUID.class));
+        verify(profileRepository, never()).save(any(Profile.class));
     }
 
     // ------------------------------------
