@@ -1,6 +1,6 @@
 package com.mariuszilinskas.streamix.users.profile.service;
 
-import com.mariuszilinskas.streamix.users.profile.dto.CreateUserProfileRequest;
+import com.mariuszilinskas.streamix.users.profile.dto.UserProfileRequest;
 import com.mariuszilinskas.streamix.users.profile.model.Profile;
 import com.mariuszilinskas.streamix.users.profile.repository.ProfileRepository;
 import com.mariuszilinskas.streamix.web.exception.EntityExistsException;
@@ -26,7 +26,7 @@ public class ProfileServiceImpl implements ProfileService {
 
     @Override
     @Transactional
-    public Profile createUserProfile(UUID userId, CreateUserProfileRequest request) {
+    public Profile createUserProfile(UUID userId, UserProfileRequest request) {
         log.info("Creating User Profile for User [userId: '{}']", userId);
         checkNumberOfUserProfiles(userId);
         checkNameExists(userId, request.profileName());
@@ -45,7 +45,7 @@ public class ProfileServiceImpl implements ProfileService {
         }
     }
 
-    private Profile populateNewUserProfileWithRequestData(UUID userId, CreateUserProfileRequest request) {
+    private Profile populateNewUserProfileWithRequestData(UUID userId, UserProfileRequest request) {
         Profile newProfile = new Profile(userId);
         return applyUserProfileUpdate(newProfile, request);
     }
@@ -66,7 +66,7 @@ public class ProfileServiceImpl implements ProfileService {
 
     @Override
     @Transactional
-    public Profile updateUserProfile(UUID userId, UUID profileId, CreateUserProfileRequest request) {
+    public Profile updateUserProfile(UUID userId, UUID profileId, UserProfileRequest request) {
         log.info("Updating User Profile for User [userId: '{}']", userId);
         Profile profile = findUserProfileByIdAndUserId(profileId, userId);
         checkNameExists(userId, request.profileName(), profileId);
@@ -79,7 +79,7 @@ public class ProfileServiceImpl implements ProfileService {
         }
     }
 
-    private Profile applyUserProfileUpdate(Profile profile, CreateUserProfileRequest request) {
+    private Profile applyUserProfileUpdate(Profile profile, UserProfileRequest request) {
         profile.updateProfile(
                 request.profileName(),
                 avatarService.getAvatar(request.avatarId()),

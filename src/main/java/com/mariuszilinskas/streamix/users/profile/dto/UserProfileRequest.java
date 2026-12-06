@@ -7,7 +7,7 @@ import static com.mariuszilinskas.streamix.web.constant.ValidationMessages.*;
 
 import java.util.UUID;
 
-public record CreateUserProfileRequest(
+public record UserProfileRequest(
 
         @NotBlank(message = "profileName " + CANNOT_BE_BLANK)
         String profileName,

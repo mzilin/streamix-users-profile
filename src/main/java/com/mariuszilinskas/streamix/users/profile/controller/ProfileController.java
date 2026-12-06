@@ -1,6 +1,6 @@
 package com.mariuszilinskas.streamix.users.profile.controller;
 
-import com.mariuszilinskas.streamix.users.profile.dto.CreateUserProfileRequest;
+import com.mariuszilinskas.streamix.users.profile.dto.UserProfileRequest;
 import com.mariuszilinskas.streamix.users.profile.model.Profile;
 import com.mariuszilinskas.streamix.users.profile.service.ProfileService;
 import jakarta.validation.Valid;
@@ -27,7 +27,7 @@ public class ProfileController {
     @PostMapping
     public ResponseEntity<Profile> createUserProfile(
             @RequestHeader(USER_ID_HEADER) UUID userId,
-            @Valid @RequestBody CreateUserProfileRequest request
+            @Valid @RequestBody UserProfileRequest request
     ) {
         Profile response = profileService.createUserProfile(userId, request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
@@ -54,7 +54,7 @@ public class ProfileController {
     public ResponseEntity<Profile> updateUserProfile(
             @RequestHeader(USER_ID_HEADER) UUID userId,
             @PathVariable UUID profileId,
-            @Valid @RequestBody CreateUserProfileRequest request
+            @Valid @RequestBody UserProfileRequest request
     ) {
         Profile response = profileService.updateUserProfile(userId, profileId, request);
         return ResponseEntity.ok(response);
