@@ -11,4 +11,6 @@ public interface AvatarRepository extends JpaRepository<Avatar, UUID> {
 
     boolean existsByAvatarName(String avatarName);
 
+    boolean existsByAvatarNameAndIdNot(String avatarName, UUID id);
+
 }

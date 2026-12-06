@@ -1,16 +1,16 @@
 package com.mariuszilinskas.streamix.users.profile.service;
 
 import com.mariuszilinskas.streamix.users.profile.dto.CreateAvatarRequest;
+import com.mariuszilinskas.streamix.users.profile.dto.UpdateAvatarRequest;
 import com.mariuszilinskas.streamix.users.profile.exception.IncorrectFileException;
 import com.mariuszilinskas.streamix.users.profile.model.Avatar;
 import com.mariuszilinskas.streamix.users.profile.properties.AwsProperties;
 import com.mariuszilinskas.streamix.users.profile.repository.AvatarRepository;
 import com.mariuszilinskas.streamix.web.exception.EntityExistsException;
 import com.mariuszilinskas.streamix.web.exception.ResourceNotFoundException;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -19,11 +19,11 @@ import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class AvatarServiceImpl implements AvatarService {
 
-    private static final Logger logger = LoggerFactory.getLogger(AvatarServiceImpl.class);
     private final AvatarRepository avatarRepository;
     private final S3Service s3Service;
     private final AwsProperties awsProperties;
@@ -35,11 +35,46 @@ public class AvatarServiceImpl implements AvatarService {
     @Override
     @Transactional
     public Avatar createAvatar(CreateAvatarRequest request) throws IOException {
-        logger.info("Creating Avatar: '{}", request.avatarName());
+        log.info("Creating Avatar: '{}", request.avatarName());
         checkNameExists(request.avatarName());
+
         String objectKey = generateObjectKey(request.file().getOriginalFilename());
         s3Service.uploadFile(awsProperties.s3().avatarBucketName(), objectKey, request.file());
-        return populateNewAvatarWithRequestData(request, objectKey);
+
+        Avatar newAvatar = new Avatar(request.avatarName(), objectKey, generateObjectUrl(objectKey));
+        return avatarRepository.save(newAvatar);
+    }
+
+    @Override
+    @Transactional
+    public Avatar updateAvatar(UUID avatarId, UpdateAvatarRequest request) throws IOException {
+        log.info("Updating Avatar [id: '{}']", avatarId);
+
+        Avatar avatar = findAvatarById(avatarId);
+        checkNameExistsForUpdate(request.avatarName(), avatarId);
+
+        if (request.file() != null && !request.file().isEmpty()) {
+            String bucketName = awsProperties.s3().avatarBucketName();
+            String previousObjectKey = avatar.getObjectKey();
+
+            String objectKey = generateObjectKey(request.file().getOriginalFilename());
+            s3Service.uploadFile(bucketName, objectKey, request.file());
+
+            avatar.updateAvatar(request.avatarName(), objectKey, generateObjectUrl(objectKey));
+            Avatar updatedAvatar = avatarRepository.save(avatar);
+            s3Service.deleteFile(previousObjectKey, bucketName);
+
+            return updatedAvatar;
+        }
+
+        avatar.updateAvatar(request.avatarName(), avatar.getObjectKey(), avatar.getImageUrl());
+        return avatarRepository.save(avatar);
+    }
+
+    private void checkNameExistsForUpdate(String avatarName, UUID avatarId) {
+        if (avatarRepository.existsByAvatarNameAndIdNot(avatarName, avatarId)) {
+            throw new EntityExistsException(Avatar.class, "name", avatarName);
+        }
     }
 
     private void checkNameExists(String avatarName) {
@@ -65,11 +100,6 @@ public class AvatarServiceImpl implements AvatarService {
         throw new IncorrectFileException(extension);
     }
 
-    private Avatar populateNewAvatarWithRequestData(CreateAvatarRequest request, String objectKey) {
-        Avatar newAvatar = new Avatar(request.avatarName(), objectKey, generateObjectUrl(objectKey));
-        return avatarRepository.save(newAvatar);
-    }
-
     private String generateObjectUrl(String objectKey) {
         return String.format(
                 "https://%s.s3.%s.amazonaws.com/%s",
@@ -82,21 +112,21 @@ public class AvatarServiceImpl implements AvatarService {
     @Override
     @Transactional(readOnly = true)
     public List<Avatar> getAvatars() {
-        logger.info("Getting all Avatars");
+        log.info("Getting all Avatars");
         return avatarRepository.findAll();
     }
 
     @Override
     @Transactional(readOnly = true)
     public Avatar getAvatar(UUID avatarId) {
-        logger.info("Getting Avatar [id: '{}']", avatarId);
+        log.info("Getting Avatar [id: '{}']", avatarId);
         return findAvatarById(avatarId);
     }
 
     @Override
     @Transactional(readOnly = true)
     public Avatar getRandomAvatar() {
-        logger.info("Getting random Avatar");
+        log.info("Getting random Avatar");
         List<Avatar> avatars = avatarRepository.findAll();
         if (avatars.isEmpty()) {
             return null;
@@ -108,7 +138,7 @@ public class AvatarServiceImpl implements AvatarService {
     @Override
     @Transactional
     public void deleteAvatar(UUID avatarId) {
-        logger.info("Deleting Avatar [id: '{}']", avatarId);
+        log.info("Deleting Avatar [id: '{}']", avatarId);
         Avatar avatar = findAvatarById(avatarId);
         s3Service.deleteFile(avatar.getObjectKey(), awsProperties.s3().avatarBucketName());
         avatarRepository.delete(avatar);
